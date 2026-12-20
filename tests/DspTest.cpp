@@ -1,4 +1,5 @@
 #include "SculptDsp.h"
+#include "IrLibrary.h"
 #include <cstdio>
 #include <vector>
 
@@ -140,6 +141,50 @@ int main()
         std::vector<std::vector<float>> three (3, std::vector<float> (10, 1.0f));
         CHECK (shapeIr (three, sr, none).size() == 2, "only the first two channels of a multichannel IR are used");
         CHECK (shapeIr ({}, sr, none).empty(), "empty IR is handled");
+    }
+
+    // 9. IR time: start trim, size and length
+    {
+        const double sr = 48000.0;
+        std::vector<std::vector<float>> ir (1, std::vector<float> (48000));
+        for (size_t i = 0; i < ir[0].size(); ++i) ir[0][i] = (float) i;            // a ramp: easy to see what was kept
+        IrShape t; t.startMs = 100.0;
+        auto tr = shapeIr (ir, sr, t);
+        CHECK (tr[0].size() == 48000 - 4800 && tr[0][0] == 4800.0f, "start trim removes the first 100 ms");
+        IrShape l; l.lengthMs = 250.0;
+        auto ln = shapeIr (ir, sr, l);
+        CHECK (ln[0].size() == 12000 && ln[0][100] == 100.0f && ln[0].back() < 1.0f, "length keeps 250 ms and fades the end to silence");
+        IrShape z; z.sizePercent = 200.0;
+        auto sz = shapeIr (ir, sr, z);
+        CHECK (sz[0].size() == 96000 && std::abs (sz[0][48000] - 24000.0f) < 1.0f, "size 200 % makes the IR twice as long");
+        IrShape h; h.sizePercent = 50.0;
+        auto hz = shapeIr (ir, sr, h);
+        CHECK (hz[0].size() == 24000, "size 50 % halves the IR");
+        IrShape all; all.lengthMs = 5000.0;
+        CHECK (shapeIr (ir, sr, all)[0].size() == 48000, "a length longer than the IR keeps all of it");
+        std::printf ("IR time: trim %zu, length %zu, size x2 %zu, size x0.5 %zu samples\n", tr[0].size(), ln[0].size(), sz[0].size(), hz[0].size());
+    }
+
+    // 10. IR library: left / right pairs and folders
+    {
+        using namespace irlib;
+        std::string base;
+        CHECK (sideOf ("Cab 412_L", base) == 0 && base == "Cab 412", "_L is left");
+        CHECK (sideOf ("Hall Right", base) == 1 && base == "Hall", "' Right' is right");
+        CHECK (sideOf ("Room-r", base) == 1 && base == "Room", "-r is right");
+        CHECK (sideOf ("Room (L)", base) == 0 && base == "Room", "(L) is left");
+        CHECK (sideOf ("Metal", base) == -1, "no marker");
+        CHECK (sideOf ("Hall", base) == -1, "Hall does not end in a marker word");
+        CHECK (sideOf ("L", base) == -1, "a bare L is not a pair half");
+        CHECK (sideOf ("Bright Room", base) == -1 && sideOf ("Bright", base) == -1, "words ending in right are not pair halves");
+        auto e = collate ({ "C:\\IRs\\Cab_L.wav", "C:\\IRs\\Cab_R.wav", "C:\\IRs\\Plate.wav", "C:\\IRs\\Spring Left.wav",
+                            "C:\\IRs\\Sub\\Cab_L.wav", "C:\\IRs\\Sub\\Cab_R.wav", "C:\\IRs\\Odd_R.wav" });
+        for (auto& x : e) std::printf ("  entry '%s' in '%s' %s\n", x.name.c_str(), x.folder.c_str(), x.isPair() ? "(pair)" : "");
+        CHECK (e.size() == 5, "7 files collate into 5 entries (2 pairs, 3 single)");
+        int pairs = 0; for (auto& x : e) pairs += x.isPair() ? 1 : 0;
+        CHECK (pairs == 2, "pairs in different folders stay separate");
+        CHECK (partnerOf ("/x/Cab_L.wav", { "/x/Cab_R.wav", "/y/Cab_R.wav" }) == "/x/Cab_R.wav", "partner found in the same folder");
+        CHECK (partnerOf ("/x/Cab.wav", { "/x/Cab_R.wav" }).empty(), "no partner for a file without a marker");
     }
 
     if (failures == 0) std::printf ("All DSP tests passed\n");

@@ -10,16 +10,33 @@ This is an independent design. It is not affiliated with or endorsed by any hard
 * **Load IR** (or drop a WAV / AIFF / FLAC onto the window). Mono and stereo files both work; a mono IR is used on both
   channels, a stereo IR keeps its left/right difference. Only the first two channels of a multichannel file are used,
   and only the first 20 seconds. Any sample rate: it is converted automatically.
+* **Left / right pairs**: a file named like `Cab_L.wav` / `Cab_R.wav`, `Hall Left.wav` / `Hall Right.wav`, `Room-L` / `Room-R` or
+  `Room (L)` / `Room (R)` loads together with its partner as one stereo IR. **Load L+R** (or dropping two files) joins any two
+  mono files: the one named right goes right, otherwise the first goes left. Different sample rates are matched.
+* **Folder...** (or drop a folder) lists every IR in a folder and its sub-folders, with left / right files already joined
+  into pairs. Pick one from the list or step through them with **<** and **>**. The folder is remembered in the session.
+* **Store IR in session** (on by default) keeps the impulse response itself in the session and in presets (compressed,
+  lossless), so they open with the same sound on another computer or after the file has moved. Turn it off to keep
+  sessions small; then only the file path is saved.
 * **Force mono IR** sums a stereo IR to mono.
-* The window remembers the IR file path in your project. If the file moves, load it again.
 * **IR Mix**: 0 % = original signal only, 100 % = IR only.
 * **IR Level**: level of the IR path before the mix.
 
-## Shaping (applied to a copy of the IR, never to your file)
+## Shaping and time (applied to a copy of the IR, never to your file)
+* **Start**: trims 0 to 500 ms off the start of the IR (removes silence or a pre-delay that is in the file).
+* **Length**: how much of the IR is used, 10 ms to 20 s, with a short fade at the end. *Full* uses all of it.
+* **Size**: 50 to 200 %. Stretches or squeezes the IR in time, like a bigger or smaller room or cabinet (it also moves
+  the resonances down or up, as a real bigger or smaller space would).
 * **Attack**: fades the start of the IR in over 0 to 100 ms (softens the first transient).
 * **Decay**: 100 % = natural tail. Lower values add a faster decay and shorten the tail (5 % is roughly 13 ms to -60 dB).
 * **Pre-delay**: silence in front of the IR, 0 to 250 ms.
 The waveform view shows the shaped IR. The result is level-normalised so shaping does not change the loudness much.
+
+## Presets
+The bar at the top holds the factory presets and your own. **Save** stores the current settings (with the IR, when
+*Store IR in session* is on) under a name of your choice in *Documents / uFx Presets / The Sculptor*; **Delete** moves the
+selected one of your own to the recycle bin; **<** and **>** step through all of them. Preset files can be copied to
+another computer.
 
 ## Program EQ (passive style)
 * **Low boost / Low atten** share one corner: 20, 30, 60 or 100 Hz. Using both at once gives the classic shape: a

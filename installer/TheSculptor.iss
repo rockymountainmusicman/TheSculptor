@@ -2,7 +2,7 @@
 [Setup]
 AppId={{7E1D3A52-5B1C-4C8E-9A57-2F0B6D4C91A3}
 AppName=The Sculptor
-AppVersion=0.1.0
+AppVersion=0.2.0
 AppPublisher=TheSculptor Audio
 DefaultDirName={autopf}\The Sculptor
 DisableProgramGroupPage=yes

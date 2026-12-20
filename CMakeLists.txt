@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(TheSculptor VERSION 0.1.0 LANGUAGES C CXX)
+project(TheSculptor VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,7 +31,9 @@ target_sources(TheSculptor PRIVATE
     Source/PluginProcessor.h
     Source/PluginEditor.cpp
     Source/PluginEditor.h
-    Source/dsp/SculptDsp.h)
+    Source/dsp/SculptDsp.h
+    Source/dsp/IrLibrary.h
+    Source/UserPresets.h)
 
 target_compile_definitions(TheSculptor PUBLIC
     JUCE_WEB_BROWSER=0
