@@ -1,4 +1,6 @@
 #pragma once
+#ifndef UFX_IRLIBRARY_H      // also guarded by name: several effects carry a copy of this file
+#define UFX_IRLIBRARY_H
 // JUCE-free helpers for The Sculptor's IR browser: recognises left / right mono files that belong together
 // ("Cab_L.wav" + "Cab_R.wav", "Hall Left.wav" + "Hall Right.wav", ...) and collates a folder's files into entries.
 #include <algorithm>
@@ -107,3 +109,4 @@ inline std::string partnerOf (const std::string& path, const std::vector<std::st
     return {};
 }
 }
+#endif
