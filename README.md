@@ -1,6 +1,6 @@
 # The Sculptor
 
-An impulse-response loader with a dry/IR mix, attack and decay shaping of the IR, and a passive-style program EQ
+An impulse-response loader with a dry/IR mix, attack, decay and gate shaping of the IR, and a passive-style program EQ
 with a gentle tube stage. Mono and stereo VST3 (mono in -> stereo out also works, so a stereo IR can widen a mono
 source). Made to sit inside a plugin chain such as NamChain, but it works in any host.
 
@@ -29,6 +29,10 @@ This is an independent design. It is not affiliated with or endorsed by any hard
   the resonances down or up, as a real bigger or smaller space would).
 * **Attack**: fades the start of the IR in over 0 to 100 ms (softens the first transient).
 * **Decay**: 100 % = natural tail. Lower values add a faster decay and shorten the tail (5 % is roughly 13 ms to -60 dB).
+* **Gate**: turns the decay into a wall. At 0 % the decay is natural (as above). Turning it up evens out the tail
+  and shuts it off at the time set by **Decay** (10 ms to 2 s; about 140 ms at 50 %, 530 ms at 75 %, 2 s at 100 %).
+  At 100 % the tail is held flat and closes with a hard 3 ms edge: the classic gated reverb. In between, the tail
+  still falls a little and the gate closes more softly. Factory presets *Gated Wall* and *Half Gate* are a starting point.
 * **Pre-delay**: silence in front of the IR, 0 to 250 ms.
 The waveform view shows the shaped IR. The result is level-normalised so shaping does not change the loudness much.
 
