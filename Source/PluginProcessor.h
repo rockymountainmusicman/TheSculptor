@@ -86,6 +86,7 @@ private:
 
     juce::dsp::Convolution conv;
     sculpt::PassiveEq eq;
+    sculpt::TubeStage tube;       // alias-suppressed (ADAA), no oversampling
     sculpt::EqSettings lastEq;
     bool forceEqUpdate = true;
 
