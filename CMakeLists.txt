@@ -18,8 +18,11 @@ juce_add_plugin(TheSculptor
     COMPANY_NAME "TheSculptor Audio"
     PLUGIN_MANUFACTURER_CODE Scla
     PLUGIN_CODE Sclp
-    FORMATS VST3 Standalone
+    FORMATS VST3 Standalone AU
     PRODUCT_NAME "The Sculptor"
+    BUNDLE_ID com.ufxaudio.thesculptor
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "The Sculptor needs your audio input to process it."
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
