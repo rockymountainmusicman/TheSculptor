@@ -15,7 +15,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(TheSculptor
-    COMPANY_NAME "TheSculptor Audio"
+    COMPANY_NAME "Umberfield Audio"
     PLUGIN_MANUFACTURER_CODE Scla
     PLUGIN_CODE Sclp
     FORMATS VST3 Standalone AU
