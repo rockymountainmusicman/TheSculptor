@@ -1,10 +1,10 @@
 #pragma once
 
 #include "PluginProcessor.h"
-#include "Look.h"
+#include "Engraved.h"
 #include "UserPresets.h"
 
-// Shows the (shaped) impulse response as a mirrored peak display.
+// The marble block: the (shaped) impulse response, carved into the stone as a mirrored peak display.
 class IrWaveView : public juce::Component
 {
 public:
@@ -13,6 +13,9 @@ public:
     void paint (juce::Graphics&) override;
 
 private:
+    void drawMarble (juce::Graphics&);
+    engraved::Still marble;
+    engraved::SharedFonts fonts;
     std::vector<float> peaks;
     juce::String message;
 };
@@ -60,13 +63,15 @@ private:
     void refreshIrInfo();
     void layout();
 
-    PedalLookAndFeel look { juce::Colour (0xffe0a458) };   // must stay the first member
+    engraved::Look look { { engraved::colour::chalk, juce::Colour (0xffb9c1bd), juce::Colour (0xff5a626b), juce::Colour (0xffcdd2d3), 10, 0.035f } };   // slate knobs; must stay the first member
 
     SculptorProcessor& processor;
 
     juce::Component content;   // all controls live here and are scaled to the window size
-    static constexpr int baseW = 900, baseH = 660;
-    juce::Rectangle<int> irPanel, shapePanel, eqPanel;
+    static constexpr int baseW = 900, baseH = 668;
+    engraved::Still scene;
+    juce::Typeface::Ptr nameFace;
+    void drawStill (juce::Graphics&);
 
     IrWaveView wave;
     juce::Label info;
