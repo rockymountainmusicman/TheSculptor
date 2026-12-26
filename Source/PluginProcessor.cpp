@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 using APB = juce::AudioParameterBool;
@@ -66,7 +67,7 @@ SculptorProcessor::SculptorProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
     for (auto* id : { "attack", "decay", "gate", "predelay", "irmono", "irstart", "irlength", "irsize" })
         apvts.addParameterListener (id, this);
@@ -120,6 +121,7 @@ void SculptorProcessor::handleAsyncUpdate()
 //==============================================================================
 void SculptorProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    bookends.prepare (sampleRate);
     sr = sampleRate;
     maxBlock = juce::jmax (64, samplesPerBlock);
     procChannels = juce::jlimit (1, 2, getTotalNumOutputChannels());
@@ -156,6 +158,7 @@ sculpt::EqSettings SculptorProcessor::readEq() const
 
 void SculptorProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int total = buffer.getNumSamples();
     const int numCh = juce::jmin (buffer.getNumChannels(), 2);
@@ -542,7 +545,7 @@ void SculptorProcessor::applyPreset (int index)
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
 
     const juce::StringArray keep { "output", "irmono" };
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (! keep.contains (p->paramID))
                 p->setValueNotifyingHost (p->getDefaultValue());
@@ -553,7 +556,7 @@ void SculptorProcessor::applyPreset (int index)
 }
 
 //==============================================================================
-juce::AudioProcessorEditor* SculptorProcessor::createEditor() { return new SculptorEditor (*this); }
+juce::AudioProcessorEditor* SculptorProcessor::createEditor() { return umberfield::withBookends (new SculptorEditor (*this), apvts); }
 
 void SculptorProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -586,6 +589,7 @@ void SculptorProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void SculptorProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     auto xml = getXmlFromBinary (data, size);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return;
 

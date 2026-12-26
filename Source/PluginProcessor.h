@@ -5,6 +5,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include "dsp/SculptDsp.h"
 #include "dsp/IrLibrary.h"
+#include "bookends/Bookends.h"
 
 // The Sculptor: impulse-response loader (mono or stereo files) with a dry/IR mix, attack / decay / pre-delay shaping of
 // the IR, and a passive-style program EQ with a gentle tube stage.
@@ -40,6 +41,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     // --- impulse response handling (message thread) ---
